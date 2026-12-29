@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab Maker - Controlo de Presença</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; max-width: 900px; margin: 0 auto; padding: 24px; }
+    h1 { margin-bottom: 4px; }
+    .sub { color: #94a3b8; margin-bottom: 24px; font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 18px; border: 1px solid #334155; }
+    .card h2 { margin: 0 0 12px 0; font-size: 1.05rem; color: #38bdf8; }
+    .badge { display: inline-block; background: #10b981; color: #052e16; font-weight: 600; padding: 4px 10px; border-radius: 99px; font-size: 0.85rem; margin: 4px 4px 0 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; font-weight: 500; }
+    button { background: #38bdf8; color: #0f172a; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
+    button:hover { background: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <h1>Lab Maker — Presenças</h1>
+  <div class="sub" id="status">A carregar dados...</div>
+  <button onclick="carregarDados()">Atualizar agora</button>
+
+  <div class="grid">
+    <div class="card">
+      <h2>No Lab Agora</h2>
+      <div id="online">Ninguém registado no momento.</div>
+    </div>
+    <div class="card">
+      <h2>Total de Horas por Pessoa</h2>
+      <table id="ranking">
+        <thead><tr><th>Nome</th><th>Total (h)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Histórico Recente</h2>
+    <table id="historico">
+      <thead><tr><th>Nome</th><th>Entrada</th><th>Saída</th><th>Duração</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycby2DTgGIK2kG2959nLD9uyp3rq42ptwWSPT3vYYN4JtIxLeB1okaVOE1YSuN-cIIHCHzg/exec?acao=dados";
+
+    function formatarData(valor) {
+      if (!valor) return "Em aberto";
+      return new Date(valor).toLocaleString("pt-BR");
+    }
+
+    async function carregarDados() {
+      const statusEl = document.getElementById("status");
+      try {
+        statusEl.textContent = "A atualizar...";
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        const regs = data.registros || [];
+
+        // 1. No Lab Agora
+        const online = regs.filter(r => !r.saida);
+        const onlineDiv = document.getElementById("online");
+        if (online.length === 0) {
+          onlineDiv.textContent = "Ninguém no lab agora.";
+        } else {
+          onlineDiv.innerHTML = online.map(r => `<span class="badge">${r.nome}</span>`).join("");
+        }
+
+        // 2. Ranking de horas
+        const totais = {};
+        regs.forEach(r => {
+          totais[r.nome] = (totais[r.nome] || 0) + (Number(r.duracao) || 0);
+        });
+        const rankingSorted = Object.entries(totais).sort((a, b) => b[1] - a[1]);
+        document.querySelector("#ranking tbody").innerHTML = rankingSorted
+          .map(([nome, h]) => `<tr><td>${nome}</td><td>${h.toFixed(2)} h</td></tr>`)
+          .join("");
+
+        // 3. Histórico (mais recentes primeiro)
+        const hist = [...regs].reverse().slice(0, 20);
+        document.querySelector("#historico tbody").innerHTML = hist
+          .map(r => `<tr>
+            <td>${r.nome}</td>
+            <td>${formatarData(r.entrada)}</td>
+            <td>${formatarData(r.saida)}</td>
+            <td>${r.saida ? r.duracao.toFixed(2) + " h" : "—"}</td>
+          </tr>`).join("");
+
+        statusEl.textContent = "Última atualização: " + new Date().toLocaleTimeString("pt-BR");
+      } catch (err) {
+        statusEl.textContent = "Erro ao carregar dados do Sheets.";
+        console.error(err);
+      }
+    }
+
+    carregarDados();
+    setInterval(carregarDados, 30000); // Atualiza a cada 30s
+  </script>
+</body>
+</html>
