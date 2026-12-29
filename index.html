@@ -723,4 +723,164 @@
       let labels = [];
       let valores = [];
       let totalAcessos = 0;
-      let totalHoras =
+      let totalHoras = 0;
+
+      if (modoGrafico === "mes") {
+        const anoSel = Number(document.getElementById("selectAnoGrafico").value);
+        labels = NOMES_MESES_CURTOS;
+        valores = new Array(12).fill(0);
+        const acessosMes = new Array(12).fill(0);
+        const horasMes = new Array(12).fill(0);
+
+        todosRegistros.forEach(r => {
+          if (!r.entrada) return;
+          const d = new Date(r.entrada);
+          if (d.getFullYear() !== anoSel) return;
+          const m = d.getMonth();
+          acessosMes[m] += 1;
+          horasMes[m] += (Number(r.duracao) || 0);
+          totalAcessos += 1;
+          totalHoras += (Number(r.duracao) || 0);
+        });
+
+        valores = metrica === "acessos" ? acessosMes : horasMes;
+      } else {
+        const mesKey = document.getElementById("selectMesGrafico").value;
+        const [anoStr, mesStr] = mesKey.split("-");
+        const anoSel = Number(anoStr);
+        const mesIdx = Number(mesStr) - 1;
+        const qtdDias = new Date(anoSel, mesIdx + 1, 0).getDate();
+
+        labels = Array.from({ length: qtdDias }, (_, i) => String(i + 1));
+        const acessosDia = new Array(qtdDias).fill(0);
+        const horasDia = new Array(qtdDias).fill(0);
+
+        todosRegistros.forEach(r => {
+          if (!r.entrada) return;
+          const d = new Date(r.entrada);
+          if (d.getFullYear() !== anoSel || d.getMonth() !== mesIdx) return;
+          const diaIdx = d.getDate() - 1;
+          acessosDia[diaIdx] += 1;
+          horasDia[diaIdx] += (Number(r.duracao) || 0);
+          totalAcessos += 1;
+          totalHoras += (Number(r.duracao) || 0);
+        });
+
+        valores = metrica === "acessos" ? acessosDia : horasDia;
+      }
+
+      const maxVal = Math.max(...valores, 0);
+      const picoIdx = maxVal > 0 ? valores.indexOf(maxVal) : -1;
+
+      document.getElementById("valTotalAcessos").textContent = totalAcessos;
+      document.getElementById("valTotalHoras").textContent = `${totalHoras.toFixed(2)} h`;
+
+      if (picoIdx === -1) {
+        document.getElementById("valPico").textContent = "Sem dados";
+      } else {
+        const txtPico = modoGrafico === "mes"
+          ? `${labels[picoIdx]} (${metrica === "acessos" ? maxVal + "x" : maxVal.toFixed(1) + "h"})`
+          : `Dia ${labels[picoIdx]} (${metrica === "acessos" ? maxVal + "x" : maxVal.toFixed(1) + "h"})`;
+        document.getElementById("valPico").textContent = txtPico;
+      }
+
+      chartEl.innerHTML = valores.map((v, i) => {
+        const pct = maxVal > 0 ? Math.max((v / maxVal) * 100, v > 0 ? 4 : 0) : 0;
+        const isPico = v > 0 && v === maxVal;
+        const labelVal = v === 0 ? "" : (metrica === "acessos" ? v : v.toFixed(1));
+        return `
+          <div class="bar-col" title="${modoGrafico === "mes" ? labels[i] : "Dia " + labels[i]}: ${metrica === "acessos" ? v + " acesso(s)" : v.toFixed(2) + " h"}">
+            <div class="bar-val">${labelVal}</div>
+            <div class="bar-fill ${isPico ? "pico" : (v === 0 ? "zero" : "")}" style="height: ${pct}%;"></div>
+            <div class="bar-label ${isPico ? "pico" : ""}">${labels[i]}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ================= HISTÓRICO COMPLETO =================
+    function abrirHistorico() {
+      document.getElementById("modalHistorico").classList.add("aberto");
+      renderizarHistoricoCompleto();
+    }
+
+    function renderizarHistoricoCompleto() {
+      const busca = document.getElementById("buscaNome").value.trim().toLowerCase();
+      const mesFiltro = document.getElementById("filtroMes").value;
+      const container = document.getElementById("conteudoCompleto");
+
+      const filtrados = [...todosRegistros]
+        .reverse()
+        .filter(r => {
+          const bateNome = !busca || (r.nome || "").toLowerCase().includes(busca);
+          const bateMes = mesFiltro === "todos" || (r.entrada && chaveMes(new Date(r.entrada)) === mesFiltro);
+          return bateNome && bateMes;
+        });
+
+      if (filtrados.length === 0) {
+        container.innerHTML = `<div class="empty">Nenhum registo encontrado para esse filtro.</div>`;
+        return;
+      }
+
+      const grupos = {};
+      filtrados.forEach(r => {
+        const d = new Date(r.entrada);
+        const mKey = chaveMes(d);
+        const dKey = chaveDia(d);
+        if (!grupos[mKey]) grupos[mKey] = {};
+        if (!grupos[mKey][dKey]) grupos[mKey][dKey] = [];
+        grupos[mKey][dKey].push(r);
+      });
+
+      const meses = Object.keys(grupos).sort().reverse();
+      container.innerHTML = meses.map(mKey => {
+        const dias = Object.keys(grupos[mKey]).sort().reverse();
+        let totalMes = 0;
+
+        const htmlDias = dias.map(dKey => {
+          const regsDia = grupos[mKey][dKey];
+          const totalDia = regsDia.reduce((acc, item) => acc + (Number(item.duracao) || 0), 0);
+          totalMes += totalDia;
+
+          const linhas = regsDia.map(r => `
+            <tr>
+              <td>${r.nome}</td>
+              <td>${formatarHora(r.entrada)}</td>
+              <td>${formatarHora(r.saida)}</td>
+              <td>${r.saida ? Number(r.duracao || 0).toFixed(2) + " h" : "—"}</td>
+            </tr>
+          `).join("");
+
+          return `
+            <div class="grupo-dia">
+              <div class="titulo-dia">
+                <span>${labelDia(dKey)}</span>
+                <span class="resumo-dia">${regsDia.length} registo(s) • ${totalDia.toFixed(2)} h</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Nome</th><th>Entrada</th><th>Saída</th><th>Duração</th></tr></thead>
+                  <tbody>${linhas}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="grupo-mes">
+            <div class="titulo-mes">
+              <span>${labelMes(mKey)}</span>
+              <span>Total: ${totalMes.toFixed(2)} h</span>
+            </div>
+            ${htmlDias}
+          </div>
+        `;
+      }).join("");
+    }
+
+    carregarDados();
+    setInterval(carregarDados, 30000);
+  </script>
+</body>
+</html>
