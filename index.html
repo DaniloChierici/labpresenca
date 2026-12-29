@@ -203,3 +203,738 @@
 
     .pill-aberto {
       display: inline-block;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    /* ================= MODAIS ================= */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      padding: 20px 12px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.aberto { display: flex; justify-content: center; align-items: flex-start; }
+
+    .modal {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 860px;
+      padding: 20px;
+      margin: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      color: var(--orange);
+      font-size: 1.15rem;
+    }
+
+    .filtros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    .filtros input, .filtros select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .filtros input { flex: 1; min-width: 180px; }
+    .filtros input:focus, .filtros select:focus { border-color: var(--orange); }
+
+    /* ================= HISTÓRICO COMPLETO ================= */
+    .grupo-mes { margin-bottom: 22px; }
+
+    .titulo-mes {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--orange);
+      margin: 0 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .grupo-dia {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .titulo-dia {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .titulo-dia span.resumo-dia {
+      color: var(--green);
+      font-size: 0.82rem;
+    }
+
+    /* ================= GRÁFICOS & ESTATÍSTICAS ================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat-box .label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-box .valor {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 6px;
+      color: var(--green);
+    }
+
+    .stat-box .valor.laranja { color: var(--orange); }
+
+    .chart-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 220px;
+      min-width: 480px;
+      padding-top: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      min-width: 20px;
+    }
+
+    .bar-val {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 34px;
+      background: var(--orange);
+      border-radius: 5px 5px 0 0;
+      min-height: 2px;
+      transition: height 0.25s ease;
+    }
+
+    .bar-fill.pico {
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
+    }
+
+    .bar-fill.zero {
+      background: var(--border);
+      min-height: 2px;
+    }
+
+    .bar-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .bar-label.pico {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .legenda-grafico {
+      display: flex;
+      gap: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .legenda-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Lab Maker <span>// Presenças</span></h1>
+      <div class="sub" id="status">A carregar dados...</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-sec" onclick="abrirGraficos()">📊 Ver gráficos</button>
+      <button onclick="carregarDados()">Atualizar agora</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2 class="solo">No Lab Agora</h2>
+      <div id="online" class="empty">Ninguém registado no momento.</div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2>Top 3 Tempo no Lab</h2>
+        <button class="btn-sec" onclick="abrirRankingCompleto()">Ver todos</button>
+      </div>
+      <div class="table-wrap">
+        <table id="rankingTop3">
+          <thead><tr><th>#</th><th>Nome</th><th>Total (h)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Histórico Recente (Últimos 5)</h2>
+      <button class="btn-sec" onclick="abrirHistorico()">Ver histórico completo</button>
+    </div>
+    <div class="table-wrap">
+      <table id="historico">
+        <thead><tr><th>Nome</th><th>Data</th><th>Horário</th><th>Duração</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL: RANKING COMPLETO -->
+  <div class="modal-overlay" id="modalRanking" onclick="fecharSeFora(event, 'modalRanking')">
+    <div class="modal" style="max-width: 560px;">
+      <div class="modal-header">
+        <h2>Ranking Completo de Horas</h2>
+        <button class="btn-sec" onclick="fecharModal('modalRanking')">Fechar ✕</button>
+      </div>
+      <div class="table-wrap">
+        <table id="rankingCompleto">
+          <thead><tr><th>#</th><th>Nome</th><th>Total (h)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GRÁFICOS & MOVIMENTAÇÃO -->
+  <div class="modal-overlay" id="modalGraficos" onclick="fecharSeFora(event, 'modalGraficos')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Movimentação do Lab</h2>
+        <button class="btn-sec" onclick="fecharModal('modalGraficos')">Fechar ✕</button>
+      </div>
+
+      <div class="filtros">
+        <button class="btn-tab ativo" id="tabMeses" onclick="mudarModoGrafico('mes')">Por mês do ano</button>
+        <button class="btn-tab" id="tabDias" onclick="mudarModoGrafico('dia')">Por dia do mês</button>
+
+        <select id="selectAnoGrafico" onchange="renderizarGrafico()"></select>
+        <select id="selectMesGrafico" onchange="renderizarGrafico()" style="display:none;"></select>
+
+        <select id="selectMetrica" onchange="renderizarGrafico()">
+          <option value="acessos">Métrica: Nº de acessos</option>
+          <option value="horas">Métrica: Horas totais</option>
+        </select>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="label" id="lblPico">Mês mais movimentado</div>
+          <div class="valor" id="valPico">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Total de acessos</div>
+          <div class="valor laranja" id="valTotalAcessos">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Horas acumuladas</div>
+          <div class="valor laranja" id="valTotalHoras">0.00 h</div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="bar-chart" id="barChart"></div>
+        <div class="legenda-grafico">
+          <span class="legenda-item"><span class="dot" style="background: var(--green);"></span> Mais movimentado (pico)</span>
+          <span class="legenda-item"><span class="dot" style="background: var(--orange);"></span> Demais períodos</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HISTÓRICO COMPLETO -->
+  <div class="modal-overlay" id="modalHistorico" onclick="fecharSeFora(event, 'modalHistorico')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Histórico Completo (por Mês e Dia)</h2>
+        <button class="btn-sec" onclick="fecharModal('modalHistorico')">Fechar ✕</button>
+      </div>
+
+      <div class="filtros">
+        <input type="text" id="buscaNome" placeholder="Buscar por nome..." oninput="renderizarHistoricoCompleto()">
+        <select id="filtroMes" onchange="renderizarHistoricoCompleto()">
+          <option value="todos">Todos os meses</option>
+        </select>
+      </div>
+
+      <div id="conteudoCompleto"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycby2DTgGIK2kG2959nLD9uyp3rq42ptwWSPT3vYYN4JtIxLeB1okaVOE1YSuN-cIIHCHzg/exec?acao=dados";
+    let todosRegistros = [];
+    let rankingSortedGlobal = [];
+    let modoGrafico = "mes"; // 'mes' ou 'dia'
+
+    const NOMES_MESES_CURTOS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+
+    function formatarHora(valor) {
+      if (!valor) return '<span class="pill-aberto">No lab</span>';
+      return new Date(valor).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatarDataAmigavel(valor) {
+      if (!valor) return "";
+      const d = new Date(valor);
+      const hoje = new Date();
+      const ontem = new Date();
+      ontem.setDate(hoje.getDate() - 1);
+
+      const mesmoDia = (a, b) =>
+        a.getDate() === b.getDate() &&
+        a.getMonth() === b.getMonth() &&
+        a.getFullYear() === b.getFullYear();
+
+      if (mesmoDia(d, hoje)) return "Hoje";
+      if (mesmoDia(d, ontem)) return "Ontem";
+
+      const dia = String(d.getDate()).padStart(2, "0");
+      const mes = d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+      return `${dia} ${mes}`;
+    }
+
+    function formatarDuracao(horasDecimais) {
+      const totalMin = Math.round((Number(horasDecimais) || 0) * 60);
+      if (totalMin <= 0) return "< 1 min";
+      if (totalMin < 60) return `${totalMin} min`;
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, "0")}m`;
+    }
+
+    function chaveMes(dateObj) {
+      const ano = dateObj.getFullYear();
+      const mes = String(dateObj.getMonth() + 1).padStart(2, "0");
+      return `${ano}-${mes}`;
+    }
+
+    function labelMes(chave) {
+      const [ano, mes] = chave.split("-");
+      const d = new Date(Number(ano), Number(mes) - 1, 1);
+      const nome = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      return nome.charAt(0).toUpperCase() + nome.slice(1);
+    }
+
+    function chaveDia(dateObj) {
+      const ano = dateObj.getFullYear();
+      const mes = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const dia = String(dateObj.getDate()).padStart(2, "0");
+      return `${ano}-${mes}-${dia}`;
+    }
+
+    function labelDia(chave) {
+      const [ano, mes, dia] = chave.split("-");
+      const d = new Date(Number(ano), Number(mes) - 1, Number(dia));
+      const texto = d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
+      return texto.charAt(0).toUpperCase() + texto.slice(1);
+    }
+
+    function medalhaPosicao(i) {
+      if (i === 0) return "🥇";
+      if (i === 1) return "🥈";
+      if (i === 2) return "🥉";
+      return `${i + 1}º`;
+    }
+
+    function fecharModal(id) {
+      document.getElementById(id).classList.remove("aberto");
+    }
+
+    function fecharSeFora(e, id) {
+      if (e.target.id === id) fecharModal(id);
+    }
+
+    async function carregarDados() {
+      const statusEl = document.getElementById("status");
+      try {
+        statusEl.textContent = "A atualizar...";
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        todosRegistros = data.registros || [];
+
+        // 1. No Lab Agora
+        const online = todosRegistros.filter(r => !r.saida);
+        const onlineDiv = document.getElementById("online");
+        if (online.length === 0) {
+          onlineDiv.className = "empty";
+          onlineDiv.textContent = "Ninguém no lab agora.";
+        } else {
+          onlineDiv.className = "";
+          onlineDiv.innerHTML = online.map(r => `<span class="badge">${r.nome}</span>`).join("");
+        }
+
+        // 2. Ranking de horas (Top 3 na tela inicial + completo no modal)
+        const totais = {};
+        todosRegistros.forEach(r => {
+          totais[r.nome] = (totais[r.nome] || 0) + (Number(r.duracao) || 0);
+        });
+        rankingSortedGlobal = Object.entries(totais).sort((a, b) => b[1] - a[1]);
+
+        const top3 = rankingSortedGlobal.slice(0, 3);
+        document.querySelector("#rankingTop3 tbody").innerHTML = top3.length
+          ? top3.map(([nome, h], i) => `<tr><td>${medalhaPosicao(i)}</td><td>${nome}</td><td class="horas">${h.toFixed(2)} h</td></tr>`).join("")
+          : `<tr><td colspan="3" class="empty">Sem registos ainda.</td></tr>`;
+
+        // 3. Histórico recente (apenas os 5 mais recentes, visual limpo)
+        const hist5 = [...todosRegistros].reverse().slice(0, 5);
+        document.querySelector("#historico tbody").innerHTML = hist5
+          .map(r => {
+            const hEntrada = formatarHora(r.entrada);
+            const hSaida = r.saida
+              ? formatarHora(r.saida)
+              : '<span class="pill-aberto">No lab</span>';
+            const dur = r.saida ? formatarDuracao(r.duracao) : "—";
+            return `<tr>
+              <td>${r.nome}</td>
+              <td class="data-pill">${formatarDataAmigavel(r.entrada)}</td>
+              <td class="horario-range">${hEntrada}<span class="seta">→</span>${hSaida}</td>
+              <td>${dur}</td>
+            </tr>`;
+          }).join("");
+
+        atualizarFiltros();
+
+        if (document.getElementById("modalHistorico").classList.contains("aberto")) {
+          renderizarHistoricoCompleto();
+        }
+        if (document.getElementById("modalRanking").classList.contains("aberto")) {
+          renderizarRankingCompleto();
+        }
+        if (document.getElementById("modalGraficos").classList.contains("aberto")) {
+          renderizarGrafico();
+        }
+
+        statusEl.textContent = "Última atualização: " + new Date().toLocaleTimeString("pt-BR");
+      } catch (err) {
+        statusEl.textContent = "Erro ao carregar dados do Sheets.";
+        console.error(err);
+      }
+    }
+
+    function atualizarFiltros() {
+      const anosSet = new Set();
+      const mesesSet = new Set();
+
+      todosRegistros.forEach(r => {
+        if (!r.entrada) return;
+        const d = new Date(r.entrada);
+        anosSet.add(d.getFullYear());
+        mesesSet.add(chaveMes(d));
+      });
+
+      const anoAtual = new Date().getFullYear();
+      if (anosSet.size === 0) anosSet.add(anoAtual);
+      const mesAtualKey = chaveMes(new Date());
+      if (mesesSet.size === 0) mesesSet.add(mesAtualKey);
+
+      const anosOrdenados = [...anosSet].sort().reverse();
+      const mesesOrdenados = [...mesesSet].sort().reverse();
+
+      const selHist = document.getElementById("filtroMes");
+      const valHist = selHist.value;
+      selHist.innerHTML = `<option value="todos">Todos os meses</option>` +
+        mesesOrdenados.map(m => `<option value="${m}">${labelMes(m)}</option>`).join("");
+      if (mesesOrdenados.includes(valHist)) selHist.value = valHist;
+
+      const selAno = document.getElementById("selectAnoGrafico");
+      const valAno = selAno.value;
+      selAno.innerHTML = anosOrdenados.map(a => `<option value="${a}">Ano: ${a}</option>`).join("");
+      if (anosOrdenados.map(String).includes(valAno)) selAno.value = valAno;
+
+      const selMesG = document.getElementById("selectMesGrafico");
+      const valMesG = selMesG.value;
+      selMesG.innerHTML = mesesOrdenados.map(m => `<option value="${m}">${labelMes(m)}</option>`).join("");
+      if (mesesOrdenados.includes(valMesG)) selMesG.value = valMesG;
+    }
+
+    // ================= RANKING COMPLETO =================
+    function abrirRankingCompleto() {
+      document.getElementById("modalRanking").classList.add("aberto");
+      renderizarRankingCompleto();
+    }
+
+    function renderizarRankingCompleto() {
+      document.querySelector("#rankingCompleto tbody").innerHTML = rankingSortedGlobal.length
+        ? rankingSortedGlobal.map(([nome, h], i) => `<tr><td>${medalhaPosicao(i)}</td><td>${nome}</td><td class="horas">${h.toFixed(2)} h</td></tr>`).join("")
+        : `<tr><td colspan="3" class="empty">Sem registos ainda.</td></tr>`;
+    }
+
+    // ================= GRÁFICOS =================
+    function abrirGraficos() {
+      document.getElementById("modalGraficos").classList.add("aberto");
+      renderizarGrafico();
+    }
+
+    function mudarModoGrafico(modo) {
+      modoGrafico = modo;
+      document.getElementById("tabMeses").classList.toggle("ativo", modo === "mes");
+      document.getElementById("tabDias").classList.toggle("ativo", modo === "dia");
+      document.getElementById("selectAnoGrafico").style.display = modo === "mes" ? "inline-block" : "none";
+      document.getElementById("selectMesGrafico").style.display = modo === "dia" ? "inline-block" : "none";
+      document.getElementById("lblPico").textContent = modo === "mes" ? "Mês mais movimentado" : "Dia mais movimentado";
+      renderizarGrafico();
+    }
+
+    function renderizarGrafico() {
+      const metrica = document.getElementById("selectMetrica").value;
+      const chartEl = document.getElementById("barChart");
+      let labels = [];
+      let valores = [];
+      let totalAcessos = 0;
+      let totalHoras = 0;
+
+      if (modoGrafico === "mes") {
+        const anoSel = Number(document.getElementById("selectAnoGrafico").value);
+        labels = NOMES_MESES_CURTOS;
+        const acessosMes = new Array(12).fill(0);
+        const horasMes = new Array(12).fill(0);
+
+        todosRegistros.forEach(r => {
+          if (!r.entrada) return;
+          const d = new Date(r.entrada);
+          if (d.getFullYear() !== anoSel) return;
+          const m = d.getMonth();
+          acessosMes[m] += 1;
+          horasMes[m] += (Number(r.duracao) || 0);
+          totalAcessos += 1;
+          totalHoras += (Number(r.duracao) || 0);
+        });
+
+        valores = metrica === "acessos" ? acessosMes : horasMes;
+      } else {
+        const mesKey = document.getElementById("selectMesGrafico").value;
+        const [anoStr, mesStr] = mesKey.split("-");
+        const anoSel = Number(anoStr);
+        const mesIdx = Number(mesStr) - 1;
+        const qtdDias = new Date(anoSel, mesIdx + 1, 0).getDate();
+
+        labels = Array.from({ length: qtdDias }, (_, i) => String(i + 1));
+        const acessosDia = new Array(qtdDias).fill(0);
+        const horasDia = new Array(qtdDias).fill(0);
+
+        todosRegistros.forEach(r => {
+          if (!r.entrada) return;
+          const d = new Date(r.entrada);
+          if (d.getFullYear() !== anoSel || d.getMonth() !== mesIdx) return;
+          const diaIdx = d.getDate() - 1;
+          acessosDia[diaIdx] += 1;
+          horasDia[diaIdx] += (Number(r.duracao) || 0);
+          totalAcessos += 1;
+          totalHoras += (Number(r.duracao) || 0);
+        });
+
+        valores = metrica === "acessos" ? acessosDia : horasDia;
+      }
+
+      const maxVal = Math.max(...valores, 0);
+      const picoIdx = maxVal > 0 ? valores.indexOf(maxVal) : -1;
+
+      document.getElementById("valTotalAcessos").textContent = totalAcessos;
+      document.getElementById("valTotalHoras").textContent = `${totalHoras.toFixed(2)} h`;
+
+      if (picoIdx === -1) {
+        document.getElementById("valPico").textContent = "Sem dados";
+      } else {
+        const txtPico = modoGrafico === "mes"
+          ? `${labels[picoIdx]} (${metrica === "acessos" ? maxVal + "x" : maxVal.toFixed(1) + "h"})`
+          : `Dia ${labels[picoIdx]} (${metrica === "acessos" ? maxVal + "x" : maxVal.toFixed(1) + "h"})`;
+        document.getElementById("valPico").textContent = txtPico;
+      }
+
+      chartEl.innerHTML = valores.map((v, i) => {
+        const pct = maxVal > 0 ? Math.max((v / maxVal) * 100, v > 0 ? 4 : 0) : 0;
+        const isPico = v > 0 && v === maxVal;
+        const labelVal = v === 0 ? "" : (metrica === "acessos" ? v : v.toFixed(1));
+        return `
+          <div class="bar-col" title="${modoGrafico === "mes" ? labels[i] : "Dia " + labels[i]}: ${metrica === "acessos" ? v + " acesso(s)" : v.toFixed(2) + " h"}">
+            <div class="bar-val">${labelVal}</div>
+            <div class="bar-fill ${isPico ? "pico" : (v === 0 ? "zero" : "")}" style="height: ${pct}%;"></div>
+            <div class="bar-label ${isPico ? "pico" : ""}">${labels[i]}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ================= HISTÓRICO COMPLETO =================
+    function abrirHistorico() {
+      document.getElementById("modalHistorico").classList.add("aberto");
+      renderizarHistoricoCompleto();
+    }
+
+    function renderizarHistoricoCompleto() {
+      const busca = document.getElementById("buscaNome").value.trim().toLowerCase();
+      const mesFiltro = document.getElementById("filtroMes").value;
+      const container = document.getElementById("conteudoCompleto");
+
+      const filtrados = [...todosRegistros]
+        .reverse()
+        .filter(r => {
+          const bateNome = !busca || (r.nome || "").toLowerCase().includes(busca);
+          const bateMes = mesFiltro === "todos" || (r.entrada && chaveMes(new Date(r.entrada)) === mesFiltro);
+          return bateNome && bateMes;
+        });
+
+      if (filtrados.length === 0) {
+        container.innerHTML = `<div class="empty">Nenhum registo encontrado para esse filtro.</div>`;
+        return;
+      }
+
+      const grupos = {};
+      filtrados.forEach(r => {
+        const d = new Date(r.entrada);
+        const mKey = chaveMes(d);
+        const dKey = chaveDia(d);
+        if (!grupos[mKey]) grupos[mKey] = {};
+        if (!grupos[mKey][dKey]) grupos[mKey][dKey] = [];
+        grupos[mKey][dKey].push(r);
+      });
+
+      const meses = Object.keys(grupos).sort().reverse();
+      container.innerHTML = meses.map(mKey => {
+        const dias = Object.keys(grupos[mKey]).sort().reverse();
+        let totalMes = 0;
+
+        const htmlDias = dias.map(dKey => {
+          const regsDia = grupos[mKey][dKey];
+          const totalDia = regsDia.reduce((acc, item) => acc + (Number(item.duracao) || 0), 0);
+          totalMes += totalDia;
+
+          const linhas = regsDia.map(r => `
+            <tr>
+              <td>${r.nome}</td>
+              <td class="horario-range">${formatarHora(r.entrada)}<span class="seta">→</span>${r.saida ? formatarHora(r.saida) : '<span class="pill-aberto">No lab</span>'}</td>
+              <td>${r.saida ? formatarDuracao(r.duracao) : "—"}</td>
+            </tr>
+          `).join("");
+
+          return `
+            <div class="grupo-dia">
+              <div class="titulo-dia">
+                <span>${labelDia(dKey)}</span>
+                <span class="resumo-dia">${regsDia.length} registo(s) • ${formatarDuracao(totalDia)}</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Nome</th><th>Horário</th><th>Duração</th></tr></thead>
+                  <tbody>${linhas}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="grupo-mes">
+            <div class="titulo-mes">
+              <span>${labelMes(mKey)}</span>
+              <span>Total: ${totalMes.toFixed(2)} h</span>
+            </div>
+            ${htmlDias}
+          </div>
+        `;
+      }).join("");
+    }
+
+    carregarDados();
+    setInterval(carregarDados, 30000);
+  </script>
+</body>
+</html>
