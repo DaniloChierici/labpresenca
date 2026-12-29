@@ -1,56 +1,194 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lab Maker - Controlo de Presença</title>
+  <title>Lab Maker — Controlo de Presença</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; max-width: 900px; margin: 0 auto; padding: 24px; }
-    h1 { margin-bottom: 4px; }
-    .sub { color: #94a3b8; margin-bottom: 24px; font-size: 0.95rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .card { background: #1e293b; border-radius: 12px; padding: 18px; border: 1px solid #334155; }
-    .card h2 { margin: 0 0 12px 0; font-size: 1.05rem; color: #38bdf8; }
-    .badge { display: inline-block; background: #10b981; color: #052e16; font-weight: 600; padding: 4px 10px; border-radius: 99px; font-size: 0.85rem; margin: 4px 4px 0 0; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #334155; }
-    th { color: #94a3b8; font-weight: 500; }
-    button { background: #38bdf8; color: #0f172a; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
-    button:hover { background: #7dd3fc; }
+    :root {
+      --bg: #09090b;
+      --card: #141417;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --orange: #f97316;
+      --orange-hover: #fb923c;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: -0.02em;
+    }
+
+    h1 span { color: var(--orange); }
+
+    .sub {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      background: var(--orange);
+      color: #09090b;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover { background: var(--orange-hover); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .card h2 {
+      margin: 0 0 14px 0;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--orange);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.88rem;
+      margin: 4px 6px 0 0;
+    }
+
+    .badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    .empty { color: var(--muted); font-size: 0.92rem; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .horas {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .status-aberto {
+      color: var(--green);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
-  <h1>Lab Maker — Presenças</h1>
-  <div class="sub" id="status">A carregar dados...</div>
-  <button onclick="carregarDados()">Atualizar agora</button>
+  <header>
+    <div>
+      <h1>Lab Maker <span>// Presenças</span></h1>
+      <div class="sub" id="status">A carregar dados...</div>
+    </div>
+    <button onclick="carregarDados()">Atualizar agora</button>
+  </header>
 
   <div class="grid">
     <div class="card">
       <h2>No Lab Agora</h2>
-      <div id="online">Ninguém registado no momento.</div>
+      <div id="online" class="empty">Ninguém registado no momento.</div>
     </div>
     <div class="card">
       <h2>Total de Horas por Pessoa</h2>
-      <table id="ranking">
-        <thead><tr><th>Nome</th><th>Total (h)</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-wrap">
+        <table id="ranking">
+          <thead><tr><th>Nome</th><th>Total (h)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <div class="card">
     <h2>Histórico Recente</h2>
-    <table id="historico">
-      <thead><tr><th>Nome</th><th>Entrada</th><th>Saída</th><th>Duração</th></tr></thead>
-      <tbody></tbody>
-    </table>
+    <div class="table-wrap">
+      <table id="historico">
+        <thead><tr><th>Nome</th><th>Entrada</th><th>Saída</th><th>Duração</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycby2DTgGIK2kG2959nLD9uyp3rq42ptwWSPT3vYYN4JtIxLeB1okaVOE1YSuN-cIIHCHzg/exec?acao=dados";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwB-CJO1Nu1O1cl0NVhA5h55cCwpS594ok_Q4OF5QlLi-LgrrnCHRoU_T0YE_iVn7pBrA/exec?acao=dados";
 
     function formatarData(valor) {
-      if (!valor) return "Em aberto";
+      if (!valor) return '<span class="status-aberto">Em aberto</span>';
       return new Date(valor).toLocaleString("pt-BR");
     }
 
@@ -66,8 +204,10 @@
         const online = regs.filter(r => !r.saida);
         const onlineDiv = document.getElementById("online");
         if (online.length === 0) {
+          onlineDiv.className = "empty";
           onlineDiv.textContent = "Ninguém no lab agora.";
         } else {
+          onlineDiv.className = "";
           onlineDiv.innerHTML = online.map(r => `<span class="badge">${r.nome}</span>`).join("");
         }
 
@@ -78,7 +218,7 @@
         });
         const rankingSorted = Object.entries(totais).sort((a, b) => b[1] - a[1]);
         document.querySelector("#ranking tbody").innerHTML = rankingSorted
-          .map(([nome, h]) => `<tr><td>${nome}</td><td>${h.toFixed(2)} h</td></tr>`)
+          .map(([nome, h]) => `<tr><td>${nome}</td><td class="horas">${h.toFixed(2)} h</td></tr>`)
           .join("");
 
         // 3. Histórico (mais recentes primeiro)
@@ -99,7 +239,7 @@
     }
 
     carregarDados();
-    setInterval(carregarDados, 30000); // Atualiza a cada 30s
+    setInterval(carregarDados, 30000);
   </script>
 </body>
 </html>
