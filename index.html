@@ -884,7 +884,7 @@
               <tr class="clicavel" data-nome="${escaparHtml(nome)}" onclick="abrirDetalhePessoa(this.dataset.nome)">
                 <td>${medalhaPosicao(i)}</td>
                 <td class="nome-link">${escaparHtml(nome)}</td>
-                <td class="horas">${h.toFixed(2)} h</td>
+                <td class="horas">${formatarDuracao(h)}</td>
               </tr>`).join("")
           : `<tr><td colspan="3" class="empty">Sem registos ainda.</td></tr>`;
 
@@ -985,7 +985,7 @@
             <tr class="clicavel" data-nome="${escaparHtml(nome)}" onclick="abrirDetalhePessoa(this.dataset.nome)">
               <td>${medalhaPosicao(i)}</td>
               <td class="nome-link">${escaparHtml(nome)}</td>
-              <td class="horas">${h.toFixed(2)} h</td>
+              <td class="horas">${formatarDuracao(h)}</td>
             </tr>`).join("")
         : `<tr><td colspan="3" class="empty">Sem registos ainda.</td></tr>`;
     }
