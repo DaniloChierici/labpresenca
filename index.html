@@ -888,7 +888,7 @@
               </tr>`).join("")
           : `<tr><td colspan="3" class="empty">Sem registos ainda.</td></tr>`;
 
-        // 3. Histórico recente (últimos 5, com avatar e pílula de duração)
+      // 3. Histórico recente (últimos 5, clicável)
         const hist5 = [...todosRegistros].reverse().slice(0, 5);
         document.querySelector("#historico tbody").innerHTML = hist5
           .map(r => {
@@ -897,8 +897,8 @@
               ? formatarHora(r.saida)
               : '<span class="pill-aberto">No lab</span>';
             const dur = r.saida ? `<span class="pill-duracao">${formatarDuracao(r.duracao)}</span>` : "—";
-            return `<tr>
-              <td><span class="pessoa-cell"><span class="avatar">${inicialNome(r.nome)}</span>${escaparHtml(r.nome)}</span></td>
+            return `<tr class="clicavel" data-nome="${escaparHtml(r.nome)}" onclick="abrirDetalhePessoa(this.dataset.nome)">
+              <td class="nome-link"><span class="pessoa-cell"><span class="avatar">${inicialNome(r.nome)}</span>${escaparHtml(r.nome)}</span></td>
               <td class="data-pill">${formatarDataAmigavel(r.entrada)}</td>
               <td class="horario-range">${hEntrada}<span class="seta">→</span>${hSaida}</td>
               <td>${dur}</td>
@@ -1080,12 +1080,13 @@
       listaEl.innerHTML = diasOrdenados.map(dKey => {
         const regsDia = gruposDia[dKey];
         const totalDia = regsDia.reduce((acc, item) => acc + (Number(item.duracao) || 0), 0);
-        const linhas = regsDia.map(r => `
-          <tr>
-            <td class="horario-range">${formatarHora(r.entrada)}<span class="seta">→</span>${r.saida ? formatarHora(r.saida) : '<span class="pill-aberto">No lab</span>'}</td>
-            <td>${r.saida ? `<span class="pill-duracao">${formatarDuracao(r.duracao)}</span>` : "—"}</td>
-          </tr>
-        `).join("");
+      const linhas = regsDia.map(r => `
+            <tr class="clicavel" data-nome="${escaparHtml(r.nome)}" onclick="abrirDetalhePessoa(this.dataset.nome)">
+              <td class="nome-link"><span class="pessoa-cell"><span class="avatar">${inicialNome(r.nome)}</span>${escaparHtml(r.nome)}</span></td>
+              <td class="horario-range">${formatarHora(r.entrada)}<span class="seta">→</span>${r.saida ? formatarHora(r.saida) : '<span class="pill-aberto">No lab</span>'}</td>
+              <td>${r.saida ? `<span class="pill-duracao">${formatarDuracao(r.duracao)}</span>` : "—"}</td>
+            </tr>
+          `).join("");
 
         return `
           <div class="grupo-dia">
