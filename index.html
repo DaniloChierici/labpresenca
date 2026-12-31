@@ -181,6 +181,23 @@
 
     tr:last-child td { border-bottom: none; }
 
+    tr.clicavel {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    tr.clicavel:hover {
+      background: rgba(249, 115, 22, 0.08);
+    }
+
+    tr.clicavel td.nome-link {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: rgba(249, 115, 22, 0.45);
+      text-underline-offset: 3px;
+    }
+
     .horas { color: var(--green); font-weight: 600; }
     .status-aberto { color: var(--green); font-weight: 600; }
 
@@ -313,6 +330,66 @@
       font-size: 0.82rem;
     }
 
+    /* ================= GRADE DE DIAS (PERFIL DA PESSOA) ================= */
+    .dias-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .dia-cell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .dia-cell.presente {
+      background: var(--green-bg);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .meses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .mes-cell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .mes-cell.presente {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: var(--green-bg);
+    }
+
+    .mes-cell .nome-m {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mes-cell.presente .nome-m { color: var(--green); font-weight: 700; }
+
+    .mes-cell .qtd-d {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
     /* ================= GRÁFICOS & ESTATÍSTICAS ================= */
     .stats-grid {
       display: grid;
@@ -431,6 +508,12 @@
       border-radius: 3px;
       display: inline-block;
     }
+
+    .dica-clique {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -461,6 +544,7 @@
           <tbody></tbody>
         </table>
       </div>
+      <div class="dica-clique">Clique em um nome para ver os dias que veio.</div>
     </div>
   </div>
 
@@ -490,6 +574,43 @@
           <tbody></tbody>
         </table>
       </div>
+      <div class="dica-clique">Clique em um nome para ver os dias que veio.</div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALHE DA PESSOA -->
+  <div class="modal-overlay" id="modalPessoa" onclick="fecharSeFora(event, 'modalPessoa')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="tituloPessoa">Presenças de —</h2>
+        <button class="btn-sec" onclick="fecharModal('modalPessoa')">Fechar ✕</button>
+      </div>
+
+      <div class="filtros">
+        <button class="btn-tab ativo" id="tabPessoaMes" onclick="mudarModoPessoa('mes')">Por mês</button>
+        <button class="btn-tab" id="tabPessoaAno" onclick="mudarModoPessoa('ano')">Por ano</button>
+
+        <select id="selectMesPessoa" onchange="renderizarDetalhePessoa()"></select>
+        <select id="selectAnoPessoa" onchange="renderizarDetalhePessoa()" style="display:none;"></select>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="label">Dias que veio</div>
+          <div class="valor" id="valPessoaDias">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Total de acessos</div>
+          <div class="valor laranja" id="valPessoaAcessos">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Tempo no período</div>
+          <div class="valor laranja" id="valPessoaHoras">0 min</div>
+        </div>
+      </div>
+
+      <div id="gradePessoa"></div>
+      <div id="listaDiasPessoa"></div>
     </div>
   </div>
 
@@ -562,9 +683,20 @@
     const API_URL = "https://script.google.com/macros/s/AKfycby2DTgGIK2kG2959nLD9uyp3rq42ptwWSPT3vYYN4JtIxLeB1okaVOE1YSuN-cIIHCHzg/exec?acao=dados";
     let todosRegistros = [];
     let rankingSortedGlobal = [];
-    let modoGrafico = "mes"; // 'mes' ou 'dia'
+    let modoGrafico = "mes";
+    let pessoaSelecionada = "";
+    let modoPessoa = "mes";
 
     const NOMES_MESES_CURTOS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+
+    function escaparHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function formatarHora(valor) {
       if (!valor) return '<span class="pill-aberto">No lab</span>';
@@ -658,10 +790,10 @@
           onlineDiv.textContent = "Ninguém no lab agora.";
         } else {
           onlineDiv.className = "";
-          onlineDiv.innerHTML = online.map(r => `<span class="badge">${r.nome}</span>`).join("");
+          onlineDiv.innerHTML = online.map(r => `<span class="badge">${escaparHtml(r.nome)}</span>`).join("");
         }
 
-        // 2. Ranking de horas (Top 3 na tela inicial + completo no modal)
+        // 2. Ranking de horas (Top 3 clicável)
         const totais = {};
         todosRegistros.forEach(r => {
           totais[r.nome] = (totais[r.nome] || 0) + (Number(r.duracao) || 0);
@@ -670,10 +802,15 @@
 
         const top3 = rankingSortedGlobal.slice(0, 3);
         document.querySelector("#rankingTop3 tbody").innerHTML = top3.length
-          ? top3.map(([nome, h], i) => `<tr><td>${medalhaPosicao(i)}</td><td>${nome}</td><td class="horas">${h.toFixed(2)} h</td></tr>`).join("")
+          ? top3.map(([nome, h], i) => `
+              <tr class="clicavel" data-nome="${escaparHtml(nome)}" onclick="abrirDetalhePessoa(this.dataset.nome)">
+                <td>${medalhaPosicao(i)}</td>
+                <td class="nome-link">${escaparHtml(nome)}</td>
+                <td class="horas">${h.toFixed(2)} h</td>
+              </tr>`).join("")
           : `<tr><td colspan="3" class="empty">Sem registos ainda.</td></tr>`;
 
-        // 3. Histórico recente (apenas os 5 mais recentes, visual limpo)
+        // 3. Histórico recente (últimos 5)
         const hist5 = [...todosRegistros].reverse().slice(0, 5);
         document.querySelector("#historico tbody").innerHTML = hist5
           .map(r => {
@@ -683,7 +820,7 @@
               : '<span class="pill-aberto">No lab</span>';
             const dur = r.saida ? formatarDuracao(r.duracao) : "—";
             return `<tr>
-              <td>${r.nome}</td>
+              <td>${escaparHtml(r.nome)}</td>
               <td class="data-pill">${formatarDataAmigavel(r.entrada)}</td>
               <td class="horario-range">${hEntrada}<span class="seta">→</span>${hSaida}</td>
               <td>${dur}</td>
@@ -700,6 +837,9 @@
         }
         if (document.getElementById("modalGraficos").classList.contains("aberto")) {
           renderizarGrafico();
+        }
+        if (document.getElementById("modalPessoa").classList.contains("aberto")) {
+          renderizarDetalhePessoa();
         }
 
         statusEl.textContent = "Última atualização: " + new Date().toLocaleTimeString("pt-BR");
@@ -743,6 +883,16 @@
       const valMesG = selMesG.value;
       selMesG.innerHTML = mesesOrdenados.map(m => `<option value="${m}">${labelMes(m)}</option>`).join("");
       if (mesesOrdenados.includes(valMesG)) selMesG.value = valMesG;
+
+      const selAnoP = document.getElementById("selectAnoPessoa");
+      const valAnoP = selAnoP.value;
+      selAnoP.innerHTML = anosOrdenados.map(a => `<option value="${a}">Ano: ${a}</option>`).join("");
+      if (anosOrdenados.map(String).includes(valAnoP)) selAnoP.value = valAnoP;
+
+      const selMesP = document.getElementById("selectMesPessoa");
+      const valMesP = selMesP.value;
+      selMesP.innerHTML = mesesOrdenados.map(m => `<option value="${m}">${labelMes(m)}</option>`).join("");
+      if (mesesOrdenados.includes(valMesP)) selMesP.value = valMesP;
     }
 
     // ================= RANKING COMPLETO =================
@@ -753,8 +903,127 @@
 
     function renderizarRankingCompleto() {
       document.querySelector("#rankingCompleto tbody").innerHTML = rankingSortedGlobal.length
-        ? rankingSortedGlobal.map(([nome, h], i) => `<tr><td>${medalhaPosicao(i)}</td><td>${nome}</td><td class="horas">${h.toFixed(2)} h</td></tr>`).join("")
+        ? rankingSortedGlobal.map(([nome, h], i) => `
+            <tr class="clicavel" data-nome="${escaparHtml(nome)}" onclick="abrirDetalhePessoa(this.dataset.nome)">
+              <td>${medalhaPosicao(i)}</td>
+              <td class="nome-link">${escaparHtml(nome)}</td>
+              <td class="horas">${h.toFixed(2)} h</td>
+            </tr>`).join("")
         : `<tr><td colspan="3" class="empty">Sem registos ainda.</td></tr>`;
+    }
+
+    // ================= DETALHE DA PESSOA =================
+    function abrirDetalhePessoa(nome) {
+      pessoaSelecionada = nome;
+      document.getElementById("tituloPessoa").textContent = `Presenças de ${nome}`;
+      document.getElementById("modalPessoa").classList.add("aberto");
+      renderizarDetalhePessoa();
+    }
+
+    function mudarModoPessoa(modo) {
+      modoPessoa = modo;
+      document.getElementById("tabPessoaMes").classList.toggle("ativo", modo === "mes");
+      document.getElementById("tabPessoaAno").classList.toggle("ativo", modo === "ano");
+      document.getElementById("selectMesPessoa").style.display = modo === "mes" ? "inline-block" : "none";
+      document.getElementById("selectAnoPessoa").style.display = modo === "ano" ? "inline-block" : "none";
+      renderizarDetalhePessoa();
+    }
+
+    function renderizarDetalhePessoa() {
+      if (!pessoaSelecionada) return;
+
+      const regsPessoa = todosRegistros.filter(r => r.nome === pessoaSelecionada && r.entrada);
+      const gradeEl = document.getElementById("gradePessoa");
+      const listaEl = document.getElementById("listaDiasPessoa");
+
+      let filtrados = [];
+
+      if (modoPessoa === "mes") {
+        const mesKey = document.getElementById("selectMesPessoa").value;
+        const [anoStr, mesStr] = mesKey.split("-");
+        const anoSel = Number(anoStr);
+        const mesIdx = Number(mesStr) - 1;
+        const qtdDias = new Date(anoSel, mesIdx + 1, 0).getDate();
+
+        filtrados = regsPessoa.filter(r => {
+          const d = new Date(r.entrada);
+          return d.getFullYear() === anoSel && d.getMonth() === mesIdx;
+        });
+
+        const diasPresentes = new Set(filtrados.map(r => new Date(r.entrada).getDate()));
+        gradeEl.innerHTML = `<div class="dias-grid">` +
+          Array.from({ length: qtdDias }, (_, i) => {
+            const dia = i + 1;
+            const veio = diasPresentes.has(dia);
+            return `<div class="dia-cell ${veio ? "presente" : ""}" title="${veio ? "Veio no dia " + dia : "Sem registro"}">${String(dia).padStart(2, "0")}</div>`;
+          }).join("") +
+          `</div>`;
+      } else {
+        const anoSel = Number(document.getElementById("selectAnoPessoa").value);
+        filtrados = regsPessoa.filter(r => new Date(r.entrada).getFullYear() === anoSel);
+
+        const diasPorMes = Array.from({ length: 12 }, () => new Set());
+        filtrados.forEach(r => {
+          const d = new Date(r.entrada);
+          diasPorMes[d.getMonth()].add(chaveDia(d));
+        });
+
+        gradeEl.innerHTML = `<div class="meses-grid">` +
+          NOMES_MESES_CURTOS.map((nomeMes, mIdx) => {
+            const qtd = diasPorMes[mIdx].size;
+            return `<div class="mes-cell ${qtd > 0 ? "presente" : ""}">
+              <div class="nome-m">${nomeMes}</div>
+              <div class="qtd-d">${qtd} dia${qtd === 1 ? "" : "s"}</div>
+            </div>`;
+          }).join("") +
+          `</div>`;
+      }
+
+      const diasDistintos = new Set(filtrados.map(r => chaveDia(new Date(r.entrada))));
+      const totalHoras = filtrados.reduce((acc, r) => acc + (Number(r.duracao) || 0), 0);
+
+      document.getElementById("valPessoaDias").textContent = diasDistintos.size;
+      document.getElementById("valPessoaAcessos").textContent = filtrados.length;
+      document.getElementById("valPessoaHoras").textContent = totalHoras > 0 ? formatarDuracao(totalHoras) : "0 min";
+
+      if (filtrados.length === 0) {
+        listaEl.innerHTML = `<div class="empty">Nenhum registro neste período.</div>`;
+        return;
+      }
+
+      const gruposDia = {};
+      [...filtrados].reverse().forEach(r => {
+        const dKey = chaveDia(new Date(r.entrada));
+        if (!gruposDia[dKey]) gruposDia[dKey] = [];
+        gruposDia[dKey].push(r);
+      });
+
+      const diasOrdenados = Object.keys(gruposDia).sort().reverse();
+      listaEl.innerHTML = diasOrdenados.map(dKey => {
+        const regsDia = gruposDia[dKey];
+        const totalDia = regsDia.reduce((acc, item) => acc + (Number(item.duracao) || 0), 0);
+        const linhas = regsDia.map(r => `
+          <tr>
+            <td class="horario-range">${formatarHora(r.entrada)}<span class="seta">→</span>${r.saida ? formatarHora(r.saida) : '<span class="pill-aberto">No lab</span>'}</td>
+            <td>${r.saida ? formatarDuracao(r.duracao) : "—"}</td>
+          </tr>
+        `).join("");
+
+        return `
+          <div class="grupo-dia">
+            <div class="titulo-dia">
+              <span>${labelDia(dKey)}</span>
+              <span class="resumo-dia">${regsDia.length} acesso(s) • ${formatarDuracao(totalDia)}</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Horário</th><th>Duração</th></tr></thead>
+                <tbody>${linhas}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     // ================= GRÁFICOS =================
@@ -899,7 +1168,7 @@
 
           const linhas = regsDia.map(r => `
             <tr>
-              <td>${r.nome}</td>
+              <td>${escaparHtml(r.nome)}</td>
               <td class="horario-range">${formatarHora(r.entrada)}<span class="seta">→</span>${r.saida ? formatarHora(r.saida) : '<span class="pill-aberto">No lab</span>'}</td>
               <td>${r.saida ? formatarDuracao(r.duracao) : "—"}</td>
             </tr>
