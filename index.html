@@ -6,26 +6,28 @@
   <title>Lab Maker — Controlo de Presença</title>
   <style>
     :root {
-      --bg: #f4f6f8;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --orange: #0b8f5a;        /* Verde Lab Maker como cor principal */
-      --orange-hover: #087a4c;
-      --green: #16a34a;         /* Verde vivo para "No lab" e horas */
-      --green-bg: rgba(22, 163, 74, 0.12);
+      --bg: #0f171e;           /* Azul-ardósia escuro suave */
+      --card: #16222c;         /* Fundo dos cards */
+      --card-elevated: #1d2d3a;/* Pílulas e hover */
+      --border: #253644;       /* Bordas sutis */
+      --text: #f1f5f9;         /* Texto principal */
+      --muted: #94a3b8;        /* Texto secundário */
+      --green: #10b981;        /* Verde esmeralda principal */
+      --green-hover: #059669;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --orange: #f97316;       /* Laranja apenas nos contornos/detalhes */
+      --orange-bg: rgba(249, 115, 22, 0.12);
     }
 
     * { box-sizing: border-box; }
 
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 24px 16px;
+      padding: 28px 16px;
     }
 
     header {
@@ -45,7 +47,7 @@
       letter-spacing: -0.02em;
     }
 
-    h1 span { color: var(--orange); }
+    h1 span { color: var(--green); }
 
     .sub {
       color: var(--muted);
@@ -56,33 +58,50 @@
     .header-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
 
     button {
-      background: var(--orange);
-      color: #ffffff;
+      background: var(--green);
+      color: #062118;
       border: none;
       padding: 10px 16px;
       border-radius: 8px;
       font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    button:hover { background: var(--orange-hover); }
+    button:hover { background: var(--green-hover); color: #ffffff; }
 
     button.btn-sec {
-      background: transparent;
-      color: var(--orange);
-      border: 1px solid rgba(249, 115, 22, 0.45);
-      padding: 7px 12px;
-      font-size: 0.82rem;
+      background: var(--card-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
     }
 
     button.btn-sec:hover {
-      background: rgba(249, 115, 22, 0.12);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* Botões com detalhe laranja sutil (igual à referência) */
+    button.btn-outline-orange {
+      background: transparent;
+      color: #fb923c;
+      border: 1px solid rgba(249, 115, 22, 0.55);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    button.btn-outline-orange:hover {
+      background: var(--orange-bg);
+      color: var(--orange);
     }
 
     button.btn-tab {
@@ -95,14 +114,14 @@
     }
 
     button.btn-tab.ativo {
-      background: var(--orange);
-      color: #09090b;
-      border-color: var(--orange);
+      background: var(--green);
+      color: #062118;
+      border-color: var(--green);
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 16px;
       margin-bottom: 16px;
     }
@@ -110,8 +129,9 @@
     .card {
       background: var(--card);
       border-radius: 12px;
-      padding: 18px;
+      padding: 20px;
       border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
     }
 
     .card-header {
@@ -124,13 +144,28 @@
 
     .card h2 {
       margin: 0;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--orange);
+      color: var(--text);
+      font-weight: 700;
     }
 
-    .card h2.solo { margin-bottom: 14px; }
+    .card h2.solo {
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2.solo::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
 
     .badge {
       display: inline-flex;
@@ -138,7 +173,7 @@
       gap: 6px;
       background: var(--green-bg);
       color: var(--green);
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      border: 1px solid rgba(16, 185, 129, 0.35);
       font-weight: 600;
       padding: 6px 12px;
       border-radius: 99px;
@@ -167,16 +202,16 @@
 
     th, td {
       text-align: left;
-      padding: 10px 8px;
+      padding: 11px 8px;
       border-bottom: 1px solid var(--border);
     }
 
     th {
       color: var(--muted);
       font-weight: 500;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
     }
 
     tr:last-child td { border-bottom: none; }
@@ -187,24 +222,50 @@
     }
 
     tr.clicavel:hover {
-      background: rgba(249, 115, 22, 0.08);
+      background: rgba(16, 185, 129, 0.08);
     }
 
     tr.clicavel td.nome-link {
       color: var(--text);
       font-weight: 600;
+    }
+
+    tr.clicavel:hover td.nome-link {
+      color: var(--green);
       text-decoration: underline;
-      text-decoration-color: rgba(249, 115, 22, 0.45);
       text-underline-offset: 3px;
     }
 
-    .horas { color: var(--green); font-weight: 600; }
+    .horas { color: var(--green); font-weight: 700; font-variant-numeric: tabular-nums; }
     .status-aberto { color: var(--green); font-weight: 600; }
 
-    /* ================= DATAS & HORÁRIOS LIMPOS ================= */
+    /* ================= AVATAR + DATAS & PÍLULAS ================= */
+    .pessoa-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 500;
+    }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
     .data-pill {
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       white-space: nowrap;
     }
 
@@ -215,17 +276,30 @@
 
     .seta {
       color: var(--muted);
-      margin: 0 4px;
+      margin: 0 5px;
+    }
+
+    .pill-duracao {
+      display: inline-block;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .pill-aberto {
       display: inline-block;
       background: var(--green-bg);
       color: var(--green);
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      border: 1px solid rgba(16, 185, 129, 0.35);
       font-size: 0.78rem;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 99px;
     }
 
@@ -234,8 +308,8 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(3px);
+      background: rgba(9, 14, 19, 0.78);
+      backdrop-filter: blur(4px);
       z-index: 100;
       padding: 20px 12px;
       overflow-y: auto;
@@ -249,9 +323,9 @@
       border-radius: 14px;
       width: 100%;
       max-width: 860px;
-      padding: 20px;
+      padding: 22px;
       margin: auto;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
     .modal-header {
@@ -266,7 +340,7 @@
 
     .modal-header h2 {
       margin: 0;
-      color: var(--orange);
+      color: var(--green);
       font-size: 1.15rem;
     }
 
@@ -289,7 +363,7 @@
     }
 
     .filtros input { flex: 1; min-width: 180px; }
-    .filtros input:focus, .filtros select:focus { border-color: var(--orange); }
+    .filtros input:focus, .filtros select:focus { border-color: var(--green); }
 
     /* ================= HISTÓRICO COMPLETO ================= */
     .grupo-mes { margin-bottom: 22px; }
@@ -299,7 +373,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--orange);
+      color: var(--green);
       margin: 0 0 10px 0;
       display: flex;
       justify-content: space-between;
@@ -350,7 +424,7 @@
 
     .dia-cell.presente {
       background: var(--green-bg);
-      border-color: rgba(34, 197, 94, 0.55);
+      border-color: rgba(16, 185, 129, 0.55);
       color: var(--green);
       font-weight: 700;
     }
@@ -371,7 +445,7 @@
     }
 
     .mes-cell.presente {
-      border-color: rgba(34, 197, 94, 0.55);
+      border-color: rgba(16, 185, 129, 0.55);
       background: var(--green-bg);
     }
 
@@ -419,7 +493,7 @@
       color: var(--green);
     }
 
-    .stat-box .valor.laranja { color: var(--orange); }
+    .stat-box .valor.laranja { color: #fb923c; }
 
     .chart-box {
       background: var(--card);
@@ -459,7 +533,7 @@
     .bar-fill {
       width: 100%;
       max-width: 34px;
-      background: var(--orange);
+      background: #2f5568;
       border-radius: 5px 5px 0 0;
       min-height: 2px;
       transition: height 0.25s ease;
@@ -467,7 +541,7 @@
 
     .bar-fill.pico {
       background: var(--green);
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
     }
 
     .bar-fill.zero {
@@ -512,7 +586,7 @@
     .dica-clique {
       color: var(--muted);
       font-size: 0.78rem;
-      margin-top: 8px;
+      margin-top: 10px;
     }
   </style>
 </head>
@@ -524,7 +598,7 @@
     </div>
     <div class="header-actions">
       <button class="btn-sec" onclick="abrirGraficos()">📊 Ver gráficos</button>
-      <button onclick="carregarDados()">Atualizar agora</button>
+      <button onclick="carregarDados()">↻ Atualizar agora</button>
     </div>
   </header>
 
@@ -536,7 +610,7 @@
     <div class="card">
       <div class="card-header">
         <h2>Top 3 Tempo no Lab</h2>
-        <button class="btn-sec" onclick="abrirRankingCompleto()">Ver todos</button>
+        <button class="btn-outline-orange" onclick="abrirRankingCompleto()">Ver todos</button>
       </div>
       <div class="table-wrap">
         <table id="rankingTop3">
@@ -551,7 +625,7 @@
   <div class="card">
     <div class="card-header">
       <h2>Histórico Recente (Últimos 5)</h2>
-      <button class="btn-sec" onclick="abrirHistorico()">Ver histórico completo</button>
+      <button class="btn-outline-orange" onclick="abrirHistorico()">Ver histórico completo</button>
     </div>
     <div class="table-wrap">
       <table id="historico">
@@ -654,7 +728,7 @@
         <div class="bar-chart" id="barChart"></div>
         <div class="legenda-grafico">
           <span class="legenda-item"><span class="dot" style="background: var(--green);"></span> Mais movimentado (pico)</span>
-          <span class="legenda-item"><span class="dot" style="background: var(--orange);"></span> Demais períodos</span>
+          <span class="legenda-item"><span class="dot" style="background: #2f5568;"></span> Demais períodos</span>
         </div>
       </div>
     </div>
@@ -696,6 +770,10 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function inicialNome(nome) {
+      return (String(nome || "?").trim().charAt(0) || "?").toUpperCase();
     }
 
     function formatarHora(valor) {
@@ -810,7 +888,7 @@
               </tr>`).join("")
           : `<tr><td colspan="3" class="empty">Sem registos ainda.</td></tr>`;
 
-        // 3. Histórico recente (últimos 5)
+        // 3. Histórico recente (últimos 5, com avatar e pílula de duração)
         const hist5 = [...todosRegistros].reverse().slice(0, 5);
         document.querySelector("#historico tbody").innerHTML = hist5
           .map(r => {
@@ -818,9 +896,9 @@
             const hSaida = r.saida
               ? formatarHora(r.saida)
               : '<span class="pill-aberto">No lab</span>';
-            const dur = r.saida ? formatarDuracao(r.duracao) : "—";
+            const dur = r.saida ? `<span class="pill-duracao">${formatarDuracao(r.duracao)}</span>` : "—";
             return `<tr>
-              <td>${escaparHtml(r.nome)}</td>
+              <td><span class="pessoa-cell"><span class="avatar">${inicialNome(r.nome)}</span>${escaparHtml(r.nome)}</span></td>
               <td class="data-pill">${formatarDataAmigavel(r.entrada)}</td>
               <td class="horario-range">${hEntrada}<span class="seta">→</span>${hSaida}</td>
               <td>${dur}</td>
@@ -1005,7 +1083,7 @@
         const linhas = regsDia.map(r => `
           <tr>
             <td class="horario-range">${formatarHora(r.entrada)}<span class="seta">→</span>${r.saida ? formatarHora(r.saida) : '<span class="pill-aberto">No lab</span>'}</td>
-            <td>${r.saida ? formatarDuracao(r.duracao) : "—"}</td>
+            <td>${r.saida ? `<span class="pill-duracao">${formatarDuracao(r.duracao)}</span>` : "—"}</td>
           </tr>
         `).join("");
 
@@ -1168,9 +1246,9 @@
 
           const linhas = regsDia.map(r => `
             <tr>
-              <td>${escaparHtml(r.nome)}</td>
+              <td><span class="pessoa-cell"><span class="avatar">${inicialNome(r.nome)}</span>${escaparHtml(r.nome)}</span></td>
               <td class="horario-range">${formatarHora(r.entrada)}<span class="seta">→</span>${r.saida ? formatarHora(r.saida) : '<span class="pill-aberto">No lab</span>'}</td>
-              <td>${r.saida ? formatarDuracao(r.duracao) : "—"}</td>
+              <td>${r.saida ? `<span class="pill-duracao">${formatarDuracao(r.duracao)}</span>` : "—"}</td>
             </tr>
           `).join("");
 
